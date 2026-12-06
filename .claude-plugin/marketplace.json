@@ -5,7 +5,7 @@
     {
       "name": "design-rules",
       "source": "./",
-      "description": "Design system rules for Claude Code: tokens, type scale, buttons, spacing, sections — plus init and audit skills."
+      "description": "UI/UX fundamentals for Claude Code: readable, responsive, unbroken layouts — checked in a real browser and with Lighthouse, fixed automatically."
     }
   ]
 }

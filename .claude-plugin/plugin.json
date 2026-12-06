@@ -1,8 +1,8 @@
 {
   "name": "design-rules",
-  "version": "0.1.0",
-  "description": "One design system, enforced everywhere: Claude reads your DESIGN.md and builds every button, heading and section by it. Ships with the Nordic Water preset.",
+  "version": "0.2.0",
+  "description": "Senior-designer UI fundamentals for any project: no broken words or overflow, readable type, one spacing scale, layouts that hold from 320 to 1920px, a11y — verified in a real browser at 6 widths plus Lighthouse, and fixed automatically.",
   "author": { "name": "kulakovtimofei" },
   "license": "MIT",
-  "keywords": ["design-system", "tailwind", "ui", "skills"]
+  "keywords": ["ui", "ux", "responsive", "typography", "accessibility", "lighthouse", "playwright", "skills"]
 }

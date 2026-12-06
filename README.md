@@ -1,56 +1,71 @@
 # design-rules
 
-**One design system, enforced everywhere — by Claude.**
+**You design the look. Claude handles the craft.**
 
-A Claude Code plugin that turns your design rules into something Claude actually follows. Without it,
-every new screen drifts: a button gets `px-7` here, a heading gets `text-5xl` there, a colour gets
-hard-coded "just once". After ten features the product looks like ten products.
+A Claude Code plugin that gives Claude the instincts of a senior product designer — and makes it *prove*
+the result in a real browser. You decide palette, fonts, mood and imagery. The plugin makes sure every
+screen is readable, balanced and intact at every width, without you having to point out broken words,
+spilled text or cramped mobile cards ever again.
 
-`design-rules` fixes the source of truth in one file — `DESIGN.md` — and gives Claude three skills:
+## What it takes care of
 
-| Skill | What it does | When it runs |
-|---|---|---|
-| `design-system` | Loads `DESIGN.md` and the hard rules (tokens only, one primary button per block, type scale, section rhythm, accent discipline, motion, a11y) before any UI work | Automatically, whenever Claude touches UI |
-| `design-init` | Installs a preset into a project: `DESIGN.md`, CSS tokens + utilities, button variants, fonts, link in `CLAUDE.md` | `/design-rules:design-init` |
-| `design-audit` | Scans code for raw colours, ad-hoc sizes, fake buttons, missing reduced-motion, a11y gaps; reports by severity and fixes on request | `/design-rules:design-audit` |
+| Area | What Claude does automatically |
+|---|---|
+| **Text** | No words broken mid-word, no hanging single words in headings, buttons and labels never wrap, no text spilling out of its box |
+| **Readability** | Body ≥ 16px, nothing < 12px, 45–75 characters per line, proper line-height, WCAG AA contrast (incl. text on photos) |
+| **Spacing** | One 4/8-based scale, proximity (related close, groups apart), consistent section rhythm |
+| **Responsive** | Mobile-first, fluid type with `clamp()`, no overflow at 320px, cards and grids that reflow 1 → 2 → 3 → 4, components that adapt (tables → cards, nav → drawer) |
+| **Interaction** | Touch targets ≥ 44px, every state (hover, focus, disabled, loading, empty, error), reduced-motion support |
+| **Proof** | Opens your pages at 320 / 375 / 768 / 1024 / 1440 / 1920px, measures everything above, runs Lighthouse, fixes what fails |
 
-## The idea
+## How it works
 
 ```
-plugin (rules: HOW to apply a design system)  +  project DESIGN.md (WHAT the system is)
-                         ↓
-         Claude builds every screen from the same tokens, scale and components
+┌──────────────────────┐   when Claude touches UI    ┌──────────────────────────┐
+│  ui-fundamentals     │ ──────────────────────────▶ │  rules + references      │
+│  (skill, automatic)  │                             │  text · type · spacing · │
+└──────────────────────┘                             │  responsive · states/a11y│
+           │ after editing UI files                  └──────────────────────────┘
+           ▼
+┌──────────────────────┐                             ┌──────────────────────────┐
+│  reminder hook       │ ──────────────────────────▶ │  ui-verify (skill)       │
+│  (PostToolUse)       │                             │  check-layout.mjs × 6    │
+└──────────────────────┘                             │  widths + Lighthouse     │
+                                                     │  → fix → re-run → report │
+                                                     └──────────────────────────┘
 ```
 
-The plugin is generic; the look lives in presets. A preset is a folder with:
+- **`ui-fundamentals`** — loads automatically before any UI work: ten non-negotiables plus detailed
+  references (`text`, `typography`, `spacing-layout`, `responsive`, `states-a11y`).
+- **`ui-verify`** — runs the browser checks and Lighthouse, then fixes and re-runs until clean.
+  Also callable directly: `/design-rules:ui-verify`.
+- **Hook** — after Claude edits a `.tsx/.jsx/.vue/.svelte/.css/…` file it reminds itself (at most every
+  15 min) to follow the rules and verify before saying "done".
+- **Your brand stays yours** — if the project has a `DESIGN.md` (palette, fonts, components), Claude keeps
+  that look and solves fundamentals structurally instead of changing your visual direction.
 
-- `DESIGN.md` — human-readable spec: fonts, type scale, colours, buttons, layout, effects, voice
-- `tokens.css` — the same spec as code (CSS variables, Tailwind v4 `@theme`, utility classes)
-- `button.md` — variants for the shared `<Button>`
-- assets (e.g. `grain.svg`)
+### What `check-layout.mjs` detects
+`page-overflow` · `out-of-viewport` · `text-overflow` (spilled / clipped) · `word-break` (word split
+across lines) · `control-wraps` (button/badge/nav label on 2 lines) · `orphan` (single word on a heading's
+last line) · `tiny-text` · `small-body` · `line-length` · `line-height` · `contrast` · `tap-target` ·
+`img-alt` · `img-distorted` · `headings`. Exit code 1 on any error-level issue, so it also works in CI.
 
-### Included preset: Nordic Water
-Built for NORDKANTE (outdoor & fishing store). Deep-water darks, a bright aqua accent (#2EE6C5),
-foam-white light sections, Roboto Slab headings, Manrope UI, JetBrains Mono labels, pill buttons,
-16px cards, film grain on dark sections.
+```bash
+node scripts/check-layout.mjs http://localhost:3000/ http://localhost:3000/pricing
+node scripts/check-layout.mjs https://staging.example.com --widths=320,390,1440 --json
+node scripts/lighthouse.mjs http://localhost:3000/ --mobile-only
+```
 
 ## Install
-
-In Claude Code:
 
 ```
 /plugin marketplace add kulakovtimofei/design-rules
 /plugin install design-rules@design-rules
 ```
 
-Local copy (before it is on GitHub):
+Local copy: `/plugin marketplace add C:/path/to/design-rules` and then the same install line.
 
-```
-/plugin marketplace add C:/path/to/design-rules
-/plugin install design-rules@design-rules
-```
-
-To have it on for everyone in a repo, add to the project's `.claude/settings.json`:
+Turn it on for everyone working in a repo — `.claude/settings.json`:
 
 ```json
 {
@@ -61,27 +76,25 @@ To have it on for everyone in a repo, add to the project's `.claude/settings.jso
 }
 ```
 
-## Use in a project
+### Project requirements
+- **Playwright** for the browser checks: `npm i -D playwright`. If its Chromium isn't downloaded, the
+  script falls back to your installed Chrome or Edge.
+- **Chrome** for Lighthouse (run through `npx lighthouse`, fetched on first use).
+- Optional: a `DESIGN.md` describing your visual system. Add one line to `CLAUDE.md` so it's always read:
+  ```md
+  ## Design
+  Visual system: DESIGN.md. UI fundamentals and verification: design-rules plugin (ui-fundamentals, ui-verify).
+  ```
 
-1. `/design-rules:design-init` — Claude inspects the stack, writes `DESIGN.md`, tokens and button
-   variants, and adds this to `CLAUDE.md`:
-   ```md
-   ## Design system
-   Source of truth: DESIGN.md. Before any UI work use the design-system skill (design-rules plugin).
-   ```
-2. Build as usual. Claude loads the rules on its own whenever it touches UI.
-3. `/design-rules:design-audit` from time to time, or after a big feature.
-
-Change the look → edit the project's `DESIGN.md` (and tokens). The rules stay the same.
-
-## Make your own preset
-
-Copy `presets/nordic-water` to `presets/<your-name>`, change colours, fonts and voice, keep the class
-names (`heading-*`, `eyebrow`, `chip`, `theme-foam`) so the skills keep working.
-
-## Requirements
-Works best with Tailwind v4 + shadcn/ui (React / Next.js). The rules themselves are framework-agnostic;
-`design-init` adapts tokens to Tailwind v3 or plain CSS.
+## Repository layout
+```
+.claude-plugin/   plugin.json, marketplace.json
+skills/
+  ui-fundamentals/  SKILL.md + references/{text,typography,spacing-layout,responsive,states-a11y}.md
+  ui-verify/        SKILL.md
+scripts/          check-layout.mjs, lighthouse.mjs
+hooks/            hooks.json, ui-reminder.mjs
+```
 
 ## License
 MIT
