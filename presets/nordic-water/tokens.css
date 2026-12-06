@@ -1,0 +1,152 @@
+/* Nordic Water preset — Tailwind v4. Append to your global CSS after `@import "tailwindcss";`.
+   Fonts are expected as CSS variables: --font-slab, --font-manrope, --font-jetbrains. */
+
+:root {
+  --abyss-950: #061619;
+  --deep-800: #0c2a30;
+  --tide-600: #145a5e;
+  --aqua-400: #2ee6c5;
+  --aqua-200: #b9ece6;
+  --foam-50: #eef6f4;
+  --pebble-400: #94a8a6;
+  --buoy-500: #ff6b4a;
+
+  --radius: 1rem;
+  --background: var(--abyss-950);
+  --foreground: var(--foam-50);
+  --card: var(--deep-800);
+  --card-foreground: var(--foam-50);
+  --popover: var(--deep-800);
+  --popover-foreground: var(--foam-50);
+  --primary: var(--aqua-400);
+  --primary-foreground: var(--abyss-950);
+  --secondary: var(--deep-800);
+  --secondary-foreground: var(--foam-50);
+  --muted: var(--deep-800);
+  --muted-foreground: var(--pebble-400);
+  --accent: var(--tide-600);
+  --accent-foreground: var(--foam-50);
+  --destructive: var(--buoy-500);
+  --sale: var(--buoy-500);
+  --border: color-mix(in oklab, var(--foam-50) 12%, transparent);
+  --input: color-mix(in oklab, var(--foam-50) 18%, transparent);
+  --ring: var(--aqua-400);
+}
+
+/* Light sections: wrap in .theme-foam and the semantic tokens invert. */
+.theme-foam {
+  --background: var(--foam-50);
+  --foreground: var(--abyss-950);
+  --card: #ffffff;
+  --card-foreground: var(--abyss-950);
+  --popover: #ffffff;
+  --popover-foreground: var(--abyss-950);
+  --primary: var(--abyss-950);
+  --primary-foreground: var(--aqua-400);
+  --secondary: var(--aqua-200);
+  --secondary-foreground: var(--abyss-950);
+  --muted-foreground: color-mix(in oklab, var(--abyss-950) 65%, transparent);
+  --border: color-mix(in oklab, var(--abyss-950) 12%, transparent);
+  --input: color-mix(in oklab, var(--abyss-950) 18%, transparent);
+  --ring: var(--tide-600);
+  background: var(--background);
+  color: var(--foreground);
+}
+
+@theme inline {
+  --color-abyss-950: var(--abyss-950);
+  --color-deep-800: var(--deep-800);
+  --color-tide-600: var(--tide-600);
+  --color-aqua-400: var(--aqua-400);
+  --color-aqua-200: var(--aqua-200);
+  --color-foam-50: var(--foam-50);
+  --color-pebble-400: var(--pebble-400);
+  --color-buoy-500: var(--buoy-500);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-sale: var(--sale);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  --radius-sm: calc(var(--radius) - 8px);
+  --radius-md: calc(var(--radius) - 6px);
+  --radius-lg: calc(var(--radius) - 4px);
+  --radius-xl: var(--radius);
+  --radius-card: 16px;
+  --radius-pill: 999px;
+}
+
+@layer components {
+  .text-display { font-family: var(--font-slab); font-weight: 900; letter-spacing: -0.02em; line-height: 0.95; }
+
+  .heading-xl, .heading-lg, .heading-md {
+    font-family: var(--font-slab);
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    overflow-wrap: break-word;
+  }
+  .theme-foam :is(.heading-xl, .heading-lg, .heading-md) { color: var(--tide-600); }
+  .heading-xl { font-size: clamp(2.5rem, 7vw, 5.5rem); }
+  .heading-lg { font-size: clamp(2rem, 5vw, 3.75rem); }
+  .heading-md { font-size: clamp(1.75rem, 3.5vw, 2.5rem); line-height: 1.05; }
+  .heading-sm {
+    font-family: var(--font-manrope);
+    font-weight: 800;
+    font-size: 1.125rem;
+    line-height: 1.25;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .eyebrow {
+    font-family: var(--font-jetbrains);
+    font-size: 0.75rem;
+    line-height: 1.4;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 999px;
+    border: 1px solid color-mix(in oklab, currentColor 25%, transparent);
+    padding: 0.375rem 0.875rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    transition: border-color 0.2s, background-color 0.2s, color 0.2s;
+  }
+  .grain { position: relative; isolation: isolate; }
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.07;
+    mix-blend-mode: overlay;
+    background-image: url("/textures/grain.svg");
+    background-size: 200px 200px;
+  }
+}
+
+body { hyphens: auto; }

@@ -1,0 +1,11 @@
+{
+  "name": "design-rules",
+  "owner": { "name": "kulakovtimofei" },
+  "plugins": [
+    {
+      "name": "design-rules",
+      "source": "./",
+      "description": "Design system rules for Claude Code: tokens, type scale, buttons, spacing, sections — plus init and audit skills."
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "design-rules",
+  "version": "0.1.0",
+  "description": "One design system, enforced everywhere: Claude reads your DESIGN.md and builds every button, heading and section by it. Ships with the Nordic Water preset.",
+  "author": { "name": "kulakovtimofei" },
+  "license": "MIT",
+  "keywords": ["design-system", "tailwind", "ui", "skills"]
+}
